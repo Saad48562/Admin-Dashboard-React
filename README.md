@@ -1,70 +1,86 @@
-# Getting Started with Create React App
+# Admin Dashboard
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A responsive React storefront dashboard with Dashboard, Orders, Products, and Analytics views. The dashboard calculates its KPIs and sales chart from the loaded order data. It starts with clearly labeled sample data; set an API endpoint to use live data.
 
-## Available Scripts
+## Run the dashboard
 
-In the project directory, you can run:
+1. Open a terminal in this project folder.
+2. Install the locked dependencies:
 
-### `npm start`
+   ```sh
+   npm ci
+   ```
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+3. Start the development server:
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+   ```sh
+   npm start
+   ```
 
-### `npm test`
+4. Open [http://localhost:3000](http://localhost:3000). The page reloads when you save a change.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## Step-by-step manual test
 
-### `npm run build`
+1. Confirm the page opens without a compile error and shows the **Demo data** badge.
+2. On Dashboard, check that four KPI cards are visible: Revenue, Orders, Average order value, and Products sold.
+3. Change the sales chart selector from Weekly to Monthly and Yearly. Confirm the chart redraws for each period.
+4. Use the sidebar to open Orders. Search for a customer name or order number, then select a status such as Delivered. Confirm the result count and rows update; try a search with no match to see the empty state.
+5. Open Products. Confirm product stock levels, quantities sold, and prices are shown.
+6. Open Analytics. Confirm the sales chart time filter and calculated sales summary are present.
+7. Resize the browser to a narrow/mobile width. Confirm the navigation and cards fit the viewport, and tables can scroll horizontally when necessary.
+8. Run the automated checks below to verify the dashboard calculations and production build.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+## Automated checks
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+Run the focused dashboard-data tests:
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+```sh
+npm test -- --watchAll=false
+```
 
-### `npm run eject`
+Create a production build:
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+```sh
+npm run build
+```
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+## Connect an API
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+Create a `.env.local` file in the project root and set the full dashboard endpoint URL:
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+```text
+REACT_APP_DASHBOARD_API_URL=http://localhost:5000/api/dashboard
+```
 
-## Learn More
+Restart `npm start` after editing this file. The endpoint must allow browser requests from the React app (CORS) and return JSON in this shape:
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+```json
+{
+  "orders": [
+    {
+      "id": "ORD-1001",
+      "customer": "Ava Johnson",
+      "date": "2026-12-01T10:00:00.000Z",
+      "status": "Delivered",
+      "total": 120,
+      "items": [{ "product": "Notebook", "quantity": 2 }]
+    }
+  ],
+  "products": [
+    {
+      "id": "PRD-101",
+      "name": "Notebook",
+      "sku": "PAPER-101",
+      "stock": 24,
+      "price": 12,
+      "sold": 2
+    }
+  ]
+}
+```
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+Order totals, status, and item quantities are used to calculate metrics and sales. Cancelled orders are excluded from revenue, order-count, and product-sales KPIs. If the endpoint is unset, the app uses sample data; if a configured endpoint fails or returns invalid data, the dashboard displays an error instead of silently switching back to sample data.
 
-### Code Splitting
+## Scope note
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+This repository contains the React admin dashboard only. Shopify ERP/backend changes (webhook verification, order persistence, and inventory transactions) require the separate backend project and are not changed here.
