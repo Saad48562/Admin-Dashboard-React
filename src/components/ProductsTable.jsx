@@ -42,7 +42,7 @@ export default function ProductsTable({ products }) {
                     </span>
                   </td>
                   <td>{product.sold.toLocaleString()}</td>
-                  <td>{formatCurrency(product.price)}</td>
+                  <td>{product.price ? formatCurrency(product.price) : '—'}</td>
                 </tr>
               );
             })}

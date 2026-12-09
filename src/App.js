@@ -24,19 +24,32 @@ function App() {
 
   useEffect(() => {
     let active = true;
-    loadDashboardData()
-      .then((result) => {
-        if (active) setDashboard(result);
-      })
-      .catch((loadError) => {
+    let timer;
+
+    async function refreshDashboard() {
+      try {
+        const result = await loadDashboardData();
+        if (active) {
+          setDashboard(result);
+          setError('');
+        }
+      } catch (loadError) {
         if (active) setError(loadError.message);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
+      } finally {
+        if (active) {
+          setLoading(false);
+          if (process.env.REACT_APP_DASHBOARD_API_URL) {
+            timer = window.setTimeout(refreshDashboard, 5000);
+          }
+        }
+      }
+    }
+
+    refreshDashboard();
 
     return () => {
       active = false;
+      window.clearTimeout(timer);
     };
   }, []);
 

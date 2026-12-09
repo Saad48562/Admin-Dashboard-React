@@ -46,7 +46,9 @@ npm run build
 
 ## Connect an API
 
-Create a `.env.local` file in the project root and set the full dashboard endpoint URL:
+The ERP project serves the live dashboard endpoint at
+`http://127.0.0.1:5000/api/dashboard`. To connect this app, create a
+`.env.local` file in this project folder with:
 
 ```text
 REACT_APP_DASHBOARD_API_URL=http://localhost:5000/api/dashboard
